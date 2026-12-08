@@ -1131,15 +1131,39 @@ void print_dsa_telemetry(void) {
            g_pair_set.current_epoch, g_pair_set.peak_used, sparse_kb);
 }
 
+static int compare_account_nodes_by_id(const void *a, const void *b) {
+    const AccountNode *na = *(const AccountNode * const *)a;
+    const AccountNode *nb = *(const AccountNode * const *)b;
+    if (na->account_id < nb->account_id) return -1;
+    if (na->account_id > nb->account_id) return 1;
+    return 0;
+}
+
 void run_full_sweep(void) {
     printf("\n[SWEEP] Running full-graph smurfing (BFS Queue) + cycle (DFS Stack) sweep...\n");
     int total_patterns = 0;
 
-    for (size_t i = 0; i < g_graph.active_count; i++) {
-        AccountNode *acc = g_graph.active_list[i];
-        total_patterns += scan_fan_in_bfs(acc);
-        total_patterns += scan_cycles_dfs(acc, true);
+    AccountNode **ordered = NULL;
+    if (g_graph.active_count > 0) {
+        ordered = (AccountNode **)malloc(g_graph.active_count * sizeof(AccountNode *));
+        if (ordered != NULL) {
+            memcpy(ordered, g_graph.active_list, g_graph.active_count * sizeof(AccountNode *));
+            qsort(ordered, g_graph.active_count, sizeof(AccountNode *), compare_account_nodes_by_id);
+        }
     }
+
+    AccountNode **list = (ordered != NULL) ? ordered : g_graph.active_list;
+
+    for (size_t i = 0; i < g_graph.active_count; i++) {
+        AccountNode *acc = list[i];
+        int hits = scan_fan_in_bfs(acc) + scan_cycles_dfs(acc, true);
+        if (hits == 0) {
+            printf("[CLEAN] No anomalies detected from origin account %d.\n", acc->account_id);
+        }
+        total_patterns += hits;
+    }
+
+    free(ordered);
 
     flush_alert_heap_to_output();
 
@@ -1193,7 +1217,7 @@ void teardown_system(void) {
 static void print_menu(void) {
     printf("\n");
     printf("============================================\n");
-    printf("  AEGIS v3.0 — Multi-DSA AML Engine\n");
+    printf("  AEGIS — Multi-DSA AML Engine\n");
     printf("============================================\n");
     printf("  1. Load Dataset from CSV\n");
     printf("  2. Inject Live Transaction\n");
@@ -1245,13 +1269,18 @@ int main(int argc, char *argv[]) {
                 char filename[256];
                 printf("  CSV filename [default: %s]: ", DATASET_DEFAULT);
                 if (fgets(filename, sizeof(filename), stdin) != NULL) {
-                    size_t len = strlen(filename);
-                    while (len > 0 && (filename[len - 1] == '\n' || filename[len - 1] == '\r')) {
-                        filename[--len] = '\0';
+                    char *start = filename;
+                    while (*start == ' ' || *start == '\t') start++;
+                    size_t len = strlen(start);
+                    while (len > 0 && (start[len - 1] == '\n' || start[len - 1] == '\r' ||
+                                       start[len - 1] == ' '  || start[len - 1] == '\t')) {
+                        start[--len] = '\0';
                     }
                     if (len == 0) {
                         strncpy(filename, DATASET_DEFAULT, sizeof(filename) - 1);
                         filename[sizeof(filename) - 1] = '\0';
+                    } else if (start != filename) {
+                        memmove(filename, start, len + 1);
                     }
                 }
                 load_dataset(filename);

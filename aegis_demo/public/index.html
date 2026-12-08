@@ -636,59 +636,6 @@
             line-height: 1.45;
         }
 
-        /* Top DSA Telemetry Strip */
-        .telemetry-bar {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
-            gap: 0.55rem;
-            padding: 0.7rem 0.9rem;
-            background: var(--bg-panel);
-            border-block-end: 1px solid var(--border);
-        }
-
-        .metric-box {
-            background: var(--bg-subtle);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 0.45rem 0.65rem;
-        }
-
-        .metric-head {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 0.25rem;
-        }
-
-        .metric-title {
-            font-size: 0.68rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.03em;
-            color: var(--text-muted);
-        }
-
-        .big-o {
-            font-size: 0.66rem;
-            font-weight: 700;
-            padding: 0.08rem 0.35rem;
-            border-radius: 4px;
-            background: var(--pill-bg);
-            color: var(--pill-text);
-        }
-
-        .metric-val {
-            font-size: 0.9rem;
-            font-weight: 700;
-            color: var(--text-main);
-            margin-block-start: 0.15rem;
-        }
-
-        .metric-sub {
-            font-size: 0.71rem;
-            color: var(--text-muted);
-        }
-
         /* Graph Canvas & Floating Overlays */
         .graph-wrapper {
             position: relative;
@@ -923,57 +870,6 @@
     </aside>
 
     <main id="workspace">
-        <section class="telemetry-bar" aria-label="C Data Structure Runtime Telemetry">
-            <div class="metric-box">
-                <div class="metric-head">
-                    <span class="metric-title">1. Chained Hash Table</span>
-                    <span class="big-o">O(1)</span>
-                </div>
-                <div class="metric-val" id="stat-hash">—</div>
-                <div class="metric-sub" id="stat-hash-sub">4099 prime buckets</div>
-            </div>
-            <div class="metric-box">
-                <div class="metric-head">
-                    <span class="metric-title">2. Sorted Adj. List</span>
-                    <span class="big-o">O(V+E)</span>
-                </div>
-                <div class="metric-val" id="stat-graph">—</div>
-                <div class="metric-sub" id="stat-graph-sub">Chronological edges</div>
-            </div>
-            <div class="metric-box">
-                <div class="metric-head">
-                    <span class="metric-title">3. Epoch Sparse Set</span>
-                    <span class="big-o">O(1) rst</span>
-                </div>
-                <div class="metric-val" id="stat-sparse">—</div>
-                <div class="metric-sub" id="stat-sparse-sub">vs 195 MB matrix</div>
-            </div>
-            <div class="metric-box">
-                <div class="metric-head">
-                    <span class="metric-title">4. Circular Queue</span>
-                    <span class="big-o">4-hop BFS</span>
-                </div>
-                <div class="metric-val" id="stat-queue">—</div>
-                <div class="metric-sub" id="stat-queue-sub">Fan-Out → Fan-In</div>
-            </div>
-            <div class="metric-box">
-                <div class="metric-head">
-                    <span class="metric-title">5. LIFO DFS Stack</span>
-                    <span class="big-o">Johnson</span>
-                </div>
-                <div class="metric-val" id="stat-stack">—</div>
-                <div class="metric-sub" id="stat-stack-sub">Cycle detection</div>
-            </div>
-            <div class="metric-box">
-                <div class="metric-head">
-                    <span class="metric-title">6. Binary Max-Heap</span>
-                    <span class="big-o">O(K log K)</span>
-                </div>
-                <div class="metric-val" id="stat-heap">—</div>
-                <div class="metric-sub" id="stat-heap-sub">Risk priority triage</div>
-            </div>
-        </section>
-
         <div class="graph-wrapper">
             <div class="graph-hud-left">
                 <div class="hud-pill" id="hud-summary">Loading ledger...</div>
@@ -989,7 +885,7 @@
         <footer class="legend-bar">
             <span class="legend-item"><span class="shape-mark" style="--mark-color: #ea580c;" aria-hidden="true">◆</span> [SOURCE] Alert Hub</span>
             <span class="legend-item"><span class="shape-mark" style="--mark-color: #9333ea;" aria-hidden="true">●</span> [SMURF] Alert Mule</span>
-            <span class="legend-item"><span class="shape-mark" style="--mark-color: #dc2626;" aria-hidden="true">★</span> [TERMINAL] Collector</span>
+            <span class="legend-item"><span class="shape-mark" style="--mark-color: #dc2626;" aria-hidden="true">⬢</span> [TERMINAL] Collector</span>
             <span class="legend-item"><span class="shape-mark" style="--mark-color: #4f46e5;" aria-hidden="true">▲</span> [CYCLE] Round-Trip Ring</span>
             <span class="legend-item"><span class="shape-mark" style="--mark-color: #d97706;" aria-hidden="true">■</span> [SUSPECT] 24h Delayed Ring</span>
             <span class="legend-item"><span class="shape-mark" style="--mark-color: #0284c7;" aria-hidden="true">●</span> [CLEAN] Normal Account</span>
@@ -1143,53 +1039,6 @@
                 });
             }
             return parsed;
-        }
-
-        function updateTelemetryUI(telemetry, elapsedMs) {
-            const ht = telemetry && telemetry.hashTable;
-            const gr = telemetry && telemetry.graph;
-            const bq = telemetry && telemetry.bfsQueue;
-            const ds = telemetry && telemetry.dfsStack;
-            const mh = telemetry && telemetry.maxHeap;
-            const sp = telemetry && telemetry.sparseSet;
-
-            document.getElementById('stat-hash').textContent = ht
-                ? `${ht.accounts} accs (LF ${ht.loadFactor.toFixed(3)})`
-                : '—';
-            document.getElementById('stat-hash-sub').textContent = ht
-                ? `${ht.collisions} collisions, max chain ${ht.maxChain}`
-                : '4099 prime buckets';
-
-            document.getElementById('stat-graph').textContent = gr
-                ? `${gr.vertices} V / ${gr.edges} E`
-                : '—';
-            document.getElementById('stat-graph-sub').textContent = gr
-                ? `${gr.temporalPrunes} temporal prunes`
-                : 'Chronological edges';
-
-            document.getElementById('stat-sparse').textContent = sp
-                ? `${sp.memoryKb} KB RAM`
-                : '—';
-            document.getElementById('stat-sparse-sub').textContent = sp
-                ? `99.87% saved (${sp.epochs} epochs)`
-                : 'vs 195 MB matrix';
-
-            document.getElementById('stat-queue').textContent = bq
-                ? `${bq.enqueues} enq / peak ${bq.peakOccupancy}`
-                : '—';
-            document.getElementById('stat-queue-sub').textContent = elapsedMs != null
-                ? `Engine run: ${elapsedMs} ms`
-                : 'Fan-Out → Fan-In';
-
-            document.getElementById('stat-stack').textContent = ds
-                ? `${ds.pushes} push / depth ${ds.peakDepth}`
-                : '—';
-            document.getElementById('stat-stack-sub').textContent = 'Canonical cycle DFS';
-
-            document.getElementById('stat-heap').textContent = mh
-                ? `${mh.inserts} ranked rings`
-                : '—';
-            document.getElementById('stat-heap-sub').textContent = 'Highest risk first';
         }
 
         function applyGraphVisibilityFilter() {
@@ -1481,7 +1330,7 @@
                     bg = '#ea580c'; border = '#9a3412'; shape = 'diamond'; roleTag = ' [SOURCE]';
                     roleDesc = '[ALERT SOURCE] High-Velocity Smurfing Hub'; size = 24; isFlagged = true;
                 } else if (alertTerminals.has(id)) {
-                    bg = '#dc2626'; border = '#991b1b'; shape = 'star'; roleTag = ' [TERMINAL]';
+                    bg = '#dc2626'; border = '#991b1b'; shape = 'hexagon'; roleTag = ' [TERMINAL]';
                     roleDesc = '[ALERT TERMINAL] High-Velocity Collector Account'; size = 24; isFlagged = true;
                 } else if (alertMules.has(id)) {
                     bg = '#9333ea'; border = '#6b21a8'; shape = 'dot'; roleTag = ' [SMURF]';
@@ -1616,7 +1465,6 @@
             document.getElementById('terminal-output').textContent = data.engineOutput || '';
 
             const entries = parseAlertEntries(data.alertData || '');
-            updateTelemetryUI(data.telemetry, data.elapsedMs);
             renderAlertCards(entries);
             drawGraph(data.csvData || '', entries);
 
